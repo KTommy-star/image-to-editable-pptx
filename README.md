@@ -455,4 +455,4 @@ python3 scripts/diagnose_floats.py main.tex --pdf-dir . --linewidth <实测行�
 
 ## License
 
-MIT (see [LICENSE](LICENSE)); third-party runtime dependencies and their licenses are listed in [NOTICE.md](NOTICE.md).
+MIT (see [LICENSE](LICENSE)). The **Tomphie name and brand assets** are the author's personal brand property, all rights reserved, and not covered by MIT. Third-party runtime dependencies and their licenses are listed in [NOTICE.md](NOTICE.md).
