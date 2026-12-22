@@ -1,0 +1,675 @@
+<a class="skip" href="#main">跳到正文</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="image-to-editable-pptx 页面顶部">
+      <span class="mark">{{MARK}}</span>
+      <span>image-to-editable-pptx</span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#problem">问题</a>
+      <a href="#scope">范围</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="#pipeline">流程</a>
+      <a href="#install">安装</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="tools">
+      <button class="pill-btn" id="motionBtn" type="button" aria-pressed="false" title="暂停或继续页面动效">动效：开</button>
+      <button class="pill-btn" id="themeBtn" type="button" title="切换浅色 / 深色 / 跟随系统">主题：自动</button>
+      <a class="gh" href="https://github.com/KTommy-star/image-to-editable-pptx">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="page-title">
+    <div class="wrap">
+      <div class="hero-art figure">{{IMG:hero}}</div>
+      <div class="hero-copy">
+        <h1 id="page-title">把图片重建成<span class="hl">每个元素</span>都能单独编辑的 PowerPoint</h1>
+        <p class="sub">文字是文本框<i>·</i>几何图形是原生形状<i>·</i>位图素材是独立图片</p>
+        <p class="lede">图片好看，但改不动——改一个字要回到原工具重新导出，甚至重新生成。这个 Skill 把图片<b>拆回结构</b>：字变成文本框、矩形 / 圆 / 线 / 箭头变成原生形状、图标和素材变成独立透明底图片。不绑定任何 Agent，默认交付 PPTX 就结束。</p>
+        <div class="cta">
+          <a class="btn primary" href="#quickstart">快速开始</a>
+          <a class="btn" href="#scope">判断适用范围</a>
+          <a class="btn ghost" href="https://github.com/KTommy-star/image-to-editable-pptx#readme">README</a>
+        </div>
+        <ul class="facts" aria-label="关键数字">
+          <li><b>3 类</b><span>可编辑对象<small>文本框 · 原生形状 · 独立图片</small></span></li>
+          <li><b>3 阶段</b><span>默认重建流程<small>重建 → 精修 → 成片</small></span></li>
+          <li><b>0</b><span>整页截图<small>verify.py 结构自检</small></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem" aria-labelledby="h-problem">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">01 · 它解决什么问题</span>
+        <h2 id="h-problem">图片好看，但改不动</h2>
+        <p>改一个字要回到原工具重新导出，甚至重新生成。这个 Skill 把图片拆回结构：字变成文本框、矩形 / 圆 / 线 / 箭头变成原生形状、图标和素材变成独立透明底图片。交付的 PPTX 里每个元素都能单独移动、改色、调尺寸。</p>
+      </div>
+
+      <div class="pains">
+        <article class="card pain" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span>
+          <span class="from">痛点</span>
+          <h3>图里全是像素，改不动</h3>
+          <p><b>做法</b>：重建成对象级 PPTX，文字直接改。</p>
+        </article>
+        <article class="card pain" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 L17 3 L21 7 L7 21 Z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></span>
+          <span class="from">痛点</span>
+          <h3>图内字号跟目标文档不搭</h3>
+          <p><b>做法</b>：按既有图<b>实测</b>标定，不靠目测。</p>
+        </article>
+        <article class="card pain" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v16h16M2 6h16v16"/></svg></span>
+          <span class="from">痛点</span>
+          <h3>图带白边、跟版面不贴合</h3>
+          <p><b>做法</b>：按墨迹包围盒裁掉白边。</p>
+        </article>
+      </div>
+
+      <div class="callout green" data-reveal><b>默认交付 PPTX 就结束。</b>字号标定、导出 PDF、插入 LaTeX / Overleaf 都是可选扩展，只有明确要求才做。</div>
+
+      <div class="also" data-reveal>
+        <h3>还处理几种常见后续需求</h3>
+        <div class="also-grid">
+          <div class="also-item"><b>素材里画着的文字</b>招牌、标签、图标里的字 → 抹掉后换成可编辑文本框</div>
+          <div class="also-item"><b>多个子面板太密</b>一张图塞了多个子面板 → 拆成几张独立图</div>
+          <div class="also-item"><b>字太小</b>碰撞感知放大，不重叠、不溢出容器</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope" aria-labelledby="h-scope">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">02 · 适用范围</span>
+        <h2 id="h-scope">图里的字能认出来，图形能看出边界</h2>
+        <p>任何能拆解成「文字 + 几何图形 + 位图素材」三类的图片都可以重建；判断标准很简单：<b>图里的字能不能认出来，图形能不能看出边界。</b>能，就可以重建。</p>
+      </div>
+      <figure class="figure" data-reveal>{{IMG:scope}}</figure>
+
+      <div class="scope-grid">
+        <div class="card scope-card" data-reveal>
+          <h3><span class="badge-dot ok">✓</span>适用</h3>
+          <ul class="scope-list">
+            <li>软件截图、网页截图、仪表盘截图</li>
+            <li>从别的工具导出的图表、流程图、架构图</li>
+            <li>AI 生成的示意图、信息图、素材</li>
+            <li>幻灯片截图、扫描件（清晰度够的话）</li>
+          </ul>
+        </div>
+        <div class="card scope-card" data-reveal>
+          <h3><span class="badge-dot no">×</span>不适用</h3>
+          <ul class="scope-list no">
+            <li>纯照片、纯纹理 <span>— 没有可重建的结构，直接当图片用</span></li>
+            <li>手写稿 <span>— 文字无法可靠识别为字体</span></li>
+            <li>极低分辨率 <span>— 抠图会糊，字号也量不准</span></li>
+            <li>只改已有 PPT 的文字 <span>— 直接编辑即可，不用重建</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="rules-note">不适用：从零创作图（那是生图任务）。</p>
+    </div>
+  </section>
+
+  <section id="quickstart" aria-labelledby="h-quickstart">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">03 · 快速开始</span>
+        <h2 id="h-quickstart">五步，把一张图拆回结构</h2>
+        <p>对每一页先列清单、再测量、再拆素材、写构建脚本、最后渲染验收。每阶段做完都要<b>渲染出来看</b>，不能靠「看起来不错」。</p>
+      </div>
+
+      <div class="qsteps">
+        <article class="qstep" data-reveal>
+          <div class="qstep-head">
+            <span class="num">1</span>
+            <h3>建视觉清单</h3>
+            <p>对每一页先列出所有可见元素，<b>先清单、后动手</b>。清单必须覆盖页面上每一个可见元素，避免重建时临时决定来源。</p>
+            <p>判定「图形 vs 图片」的标准是<b>它是否为位图素材</b>，不是「能不能画出来」——带纹理、阴影、手绘感的即使像矩形也该做成图片。</p>
+          </div>
+          <div class="qstep-side">
+            <div class="visual-grid">
+              <div class="vg-item a"><b>背景类型</b>纯色 / 渐变 / 纹理 / 位图，及是否被遮挡</div>
+              <div class="vg-item b"><b>所有可读文本</b>字号、颜色、对齐、位置</div>
+              <div class="vg-item c"><b>几何图形</b>矩形、圆、线、箭头、坐标轴、柱形 + 圆角类型</div>
+              <div class="vg-item d"><b>位图素材</b>图标、照片、贴纸、手绘标记</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="qstep" data-reveal>
+          <div class="qstep-head">
+            <span class="num">2</span>
+            <h3>测量</h3>
+            <p><b>先测量，后绘制。</b>任何元素落笔前先量出坐标、尺寸、颜色、字号；用网格看整体、放大局部读坐标、包围盒裁内容、色板取整图用色。</p>
+          </div>
+          <div class="qstep-side">
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash · measure &amp; palette</span></div>
+<pre><code><span class="p">$</span> python3 scripts/measure.py grid pages/01.png qa/grid.png 50
+<span class="p">$</span> python3 scripts/measure.py zoom pages/01.png <span class="s">"x1,y1,x2,y2"</span> qa/z.png 4
+<span class="p">$</span> python3 scripts/measure.py bbox pages/01.png <span class="s">"x1,y1,x2,y2"</span>
+<span class="p">$</span> python3 scripts/palette.py pages/01.png 20
+
+<span class="c"># grid 坐标网格 · zoom 放大局部 · bbox 内容包围盒 · palette 色板</span></code></pre>
+              <div class="code-actions">
+                <button class="copy" type="button" data-copy="python3 scripts/measure.py grid pages/01.png qa/grid.png 50
+python3 scripts/measure.py zoom pages/01.png &quot;x1,y1,x2,y2&quot; qa/z.png 4
+python3 scripts/measure.py bbox pages/01.png &quot;x1,y1,x2,y2&quot;
+python3 scripts/palette.py pages/01.png 20">复制测量命令</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="qstep" data-reveal>
+          <div class="qstep-head">
+            <span class="num">3</span>
+            <h3>抠素材、抹掉内嵌文字</h3>
+            <p>素材里画着的文字要抹掉再补文本框。<b>不能用矩形框直接 inpaint</b>（会抹坏轮廓线）——只移除<b>不与区域边界相连</b>的深色连通域，保留跨边界相连的轮廓线，详见 <code>references/02-image-to-pptx.md</code>。</p>
+          </div>
+          <div class="qstep-side">
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>python · crop_alpha</span></div>
+<pre><code><span class="k">from</span> imgtool <span class="k">import</span> crop_alpha
+
+<span class="c"># bg= 必须显式传：四角取色常被边框污染</span>
+crop_alpha(src, <span class="s">"assets/icon.png"</span>, (x1, y1, x2, y2),
+           bg_tol=30, scale=2, bg=(0xF2, 0xFB, 0xFE))</code></pre>
+              <div class="code-actions">
+                <button class="copy" type="button" data-copy="from imgtool import crop_alpha
+
+# bg= 必须显式传：四角取色常被边框污染
+crop_alpha(src, &quot;assets/icon.png&quot;, (x1, y1, x2, y2),
+           bg_tol=30, scale=2, bg=(0xF2, 0xFB, 0xFE))">复制片段</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="qstep" data-reveal>
+          <div class="qstep-head">
+            <span class="num">4</span>
+            <h3>写构建脚本</h3>
+            <p>照 <code>examples/example_build.py</code> 的结构写。所有坐标用<b>源图像素</b>，不用换算；色块宽度由文字实测决定，不写死。</p>
+            <p>分层顺序固定：<b>背景 → 容器 → 线条 → 素材 → 节点 → 文本</b>。</p>
+          </div>
+          <div class="qstep-side">
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>python · 单页构建</span></div>
+<pre><code><span class="k">import</span> pptlib
+<span class="k">from</span> pptlib <span class="k">import</span> Deck, text_px
+
+SRC_W, SRC_H = 1536, 1024
+d = Deck(13.3333, 13.3333 * SRC_H / SRC_W)
+p = d.new_page(SRC_W, SRC_H)
+
+<span class="c"># 分层顺序：背景 → 容器 → 线条 → 素材 → 节点 → 文本</span>
+p.rect(13, 17, 1509, 71, fill=<span class="s">"#D8E9D4"</span>, radius=35)
+
+<span class="c"># 色块宽度由文字实测决定，不写死</span>
+_tw = text_px(<span class="s">"Sample"</span>, 46, bold=<span class="k">True</span>)
+p.rect(43, 22, _tw + 60, 57, fill=<span class="s">"#F7D977"</span>, radius=28)
+
+p.text(73, 24, 1450, 50,
+       {<span class="s">"runs"</span>: [{<span class="s">"t"</span>: <span class="s">"Sample title with a longer tail"</span>, <span class="s">"sz"</span>: 46, <span class="s">"b"</span>: <span class="k">True</span>}]},
+       anchor=<span class="s">"m"</span>)
+
+d.prs.save(<span class="s">"output/01.pptx"</span>)</code></pre>
+              <div class="code-actions">
+                <button class="copy" type="button" data-copy="import pptlib
+from pptlib import Deck, text_px
+
+SRC_W, SRC_H = 1536, 1024
+d = Deck(13.3333, 13.3333 * SRC_H / SRC_W)
+p = d.new_page(SRC_W, SRC_H)
+
+# 分层顺序：背景 → 容器 → 线条 → 素材 → 节点 → 文本
+p.rect(13, 17, 1509, 71, fill=&quot;#D8E9D4&quot;, radius=35)
+
+# 色块宽度由文字实测决定，不写死
+_tw = text_px(&quot;Sample&quot;, 46, bold=True)
+p.rect(43, 22, _tw + 60, 57, fill=&quot;#F7D977&quot;, radius=28)
+
+p.text(73, 24, 1450, 50,
+       {&quot;runs&quot;: [{&quot;t&quot;: &quot;Sample title with a longer tail&quot;, &quot;sz&quot;: 46, &quot;b&quot;: True}]},
+       anchor=&quot;m&quot;)
+
+d.prs.save(&quot;output/01.pptx&quot;)">复制片段</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="qstep" data-reveal>
+          <div class="qstep-head">
+            <span class="num">5</span>
+            <h3>渲染验收</h3>
+            <p>打开 <code>rendered/page_001.png</code> 和源图并排对照，逐项核对；<code>verify.py</code> 确认对象数量并检查没有整页截图。</p>
+          </div>
+          <div class="qstep-side">
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash · render &amp; verify</span></div>
+<pre><code><span class="p">$</span> python3 scripts/render.py output/01.pptx rendered/
+<span class="p">$</span> python3 scripts/verify.py output/01.pptx</code></pre>
+              <div class="code-actions">
+                <button class="copy" type="button" data-copy="python3 scripts/render.py output/01.pptx rendered/
+python3 scripts/verify.py output/01.pptx">复制验收命令</button>
+              </div>
+            </div>
+            <div class="callout amber"><b>沙箱环境注意：</b>如果 Agent 在受限沙箱里跑命令，LibreOffice 可能只枚举得到 Arial，其余字体全退化成衬线体且<b>不报错</b>。此时需要放开沙箱（WorkBuddy 上是给 Bash 加 <code>dangerouslyDisableSandbox=true</code>）；直接在本机终端跑没有这个问题。</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="output" aria-labelledby="h-output">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">04 · 你会得到什么</span>
+        <h2 id="h-output">一个 .pptx 文件，每个元素都能单独动</h2>
+        <p>交付的 PPTX 里：所有文字是独立文本框、所有几何图形是原生形状、每个位图素材是独立透明底图片，色块贴合文字、无白边。</p>
+      </div>
+      <figure class="figure" data-reveal>{{IMG:output}}</figure>
+
+      <div class="out-head">
+        <ul class="out-list" data-reveal>
+          <li><span><b>所有文字</b>是独立文本框——标题、标签、数字、脚注都能直接改</span></li>
+          <li><span><b>所有几何图形</b>是原生形状——卡片、边框、线条、箭头能移动、改色、调尺寸</span></li>
+          <li><span><b>每个位图素材</b>是独立透明底图片——等比无变形</span></li>
+          <li><span>色块贴合文字，无白边</span></li>
+        </ul>
+        <div class="code-card out-terminal" data-reveal>
+          <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>verify.py · 示例输出</span></div>
+<pre><code><span class="c">=== 01.pptx ===</span>
+  画布 13.333 x 8.889 in, 页数 1
+  文本框 24 | 原生图形 27 | 图片 4 | 连接线/箭头 8
+  <span class="s">[OK]</span> 无整页截图（最大图片占页面 7.7%）</code></pre>
+          <div class="code-actions">
+            <button class="copy" type="button" data-copy="python3 scripts/verify.py output/01.pptx">复制 verify 命令</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" data-reveal><b>24</b><span>文本框</span></div>
+        <div class="stat" data-reveal><b>27</b><span>原生图形</span></div>
+        <div class="stat" data-reveal><b>4</b><span>独立图片</span></div>
+        <div class="stat" data-reveal><b>8</b><span>连接线 / 箭头</span></div>
+      </div>
+      <p class="rules-note">以上对象统计取自 README 的示例输出（<code>01.pptx</code>，画布 13.333 × 8.889 in，单页）；<code>verify.py</code> 同时检查没有整页截图（最大图片占页面 7.7%）。</p>
+    </div>
+  </section>
+
+  <section id="rules" aria-labelledby="h-rules">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">05 · 九条铁律</span>
+        <h2 id="h-rules">九条铁律，违反任一条即失败</h2>
+        <p>它们写在 <code>SKILL.md</code> 的最前面，从背景识别到交付验收，一条都不放松。</p>
+      </div>
+      <div class="rules">
+        <div class="rule" data-reveal><span class="no">01</span><p><b>禁止整页截图。</b>不得把整页截图当背景或整页图片插入，必须对象级拆分。</p></div>
+        <div class="rule" data-reveal><span class="no">02</span><p><b>文字必须是独立文本框。</b>标题、正文、标签、数字、脚注。</p></div>
+        <div class="rule" data-reveal><span class="no">03</span><p><b>几何图形必须是原生形状。</b>边框、卡片、色块、圆、虚线、分隔线、连接线、箭头，可单独移动、改色、改尺寸。</p></div>
+        <div class="rule" data-reveal><span class="no">04</span><p><b>位图素材与文字分开。</b>素材里内嵌的文字要先抹除，再补文本框。</p></div>
+        <div class="rule" data-reveal><span class="no">05</span><p><b>不裁边、不变形。</b>不得裁掉素材边缘、不得拉伸变形：<code>w/h</code> 比必须等于原图比。</p></div>
+        <div class="rule" data-reveal><span class="no">06</span><p><b>先连线，再放节点。</b>连接线和箭头先建，再放节点、素材、文字，避免线条遮挡内容。</p></div>
+        <div class="rule" data-reveal><span class="no">07</span><p><b>字号按实测标定。</b>不能目测、不能凭感觉。</p></div>
+        <div class="rule" data-reveal><span class="no">08</span><p><b>色块宽度由文字决定。</b>色块 / 胶囊宽度必须由文字实测宽度决定，不能写死。</p></div>
+        <div class="rule" data-reveal><span class="no">09</span><p><b>交付前必须渲染验收。</b>逐项对照源图。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pipeline" aria-labelledby="h-pipeline">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">06 · 完整流程</span>
+        <h2 id="h-pipeline">默认做到阶段 3，然后停</h2>
+        <p>绝大多数情况：阶段 1 → 2 → 3，交付 PPTX 就结束。每阶段完成后必须渲染成图逐项对照，不能靠「看起来不错」。</p>
+      </div>
+      <figure class="figure" data-reveal>{{IMG:pipeline}}</figure>
+
+      <div class="stages">
+        <article class="stage" data-reveal>
+          <span class="tag">阶段 1</span>
+          <h3>图片 → 对象级可编辑 PPTX</h3>
+          <p>背景识别、位图素材分离、原生元素重建三步决策顺序不可颠倒；先清单、后测量、再拆素材、写构建脚本。</p>
+        </article>
+        <article class="stage" data-reveal>
+          <span class="tag">阶段 2</span>
+          <h3>精修</h3>
+          <p>色块贴合、对齐、防溢出、碰撞感知放大、拆分复合图；字号与色块宽度都按实测收敛。</p>
+        </article>
+        <article class="stage" data-reveal>
+          <span class="tag">阶段 3 · 默认终点</span>
+          <h3>交付成片</h3>
+          <p>渲染验收 + 结构自检：逐页对照源图，<code>verify.py</code> 核对对象数量、检查没有整页截图。</p>
+        </article>
+      </div>
+
+      <div class="optional-banner">以下均为可选，用户明确要求才做</div>
+      <div class="optional">
+        <div class="opt" data-reveal><b>可选 A · 字号标定</b>要跟论文里已有的图字号一致、要插进论文时。</div>
+        <div class="opt" data-reveal><b>可选 B · 导出 PDF</b>要导成矢量图时。</div>
+        <div class="opt" data-reveal><b>可选 C · 插入并推送</b>「插到 Overleaf」「写进 main.tex」时——会修改并推送你的论文仓库，没有明确要求绝不能做。</div>
+      </div>
+      <div class="callout amber" data-reveal><b>用户没提就问一句，不要默认执行。</b>尤其是可选 C——它会修改用户的论文仓库并推送到远端，属于外部副作用，没有明确要求绝不能做。</div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="h-install">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">07 · 安装与环境</span>
+        <h2 id="h-install">不绑定任何 Agent，一份 SKILL.md 加一组脚本</h2>
+        <p>任何能读文件、能跑命令的 Agent 都能用。克隆下来装上依赖，再选一种用法开工。</p>
+      </div>
+
+      <div class="install-top">
+        <div class="code-card" data-reveal>
+          <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>安装</span></div>
+<pre><code><span class="p">$</span> git clone git@github.com:KTommy-star/image-to-editable-pptx.git
+<span class="p">$</span> cd image-to-editable-pptx
+<span class="p">$</span> pip install python-pptx opencv-python-headless Pillow pymupdf</code></pre>
+          <div class="code-actions">
+            <button class="copy" type="button" data-copy="git clone git@github.com:KTommy-star/image-to-editable-pptx.git
+cd image-to-editable-pptx
+pip install python-pptx opencv-python-headless Pillow pymupdf">复制安装命令</button>
+          </div>
+        </div>
+        <div class="install-side" data-reveal>
+          <div class="chips" aria-label="环境标签">
+            <span class="chip">Python 3.10+</span>
+            <span class="chip">macOS · Windows · Linux</span>
+            <span class="chip">LibreOffice headless</span>
+            <span class="chip">不受 Agent 绑定</span>
+          </div>
+          <div class="env">
+            <div class="env-item"><b>Python</b>3.10+</div>
+            <div class="env-item"><b>依赖包</b>python-pptx · opencv-python-headless · Pillow · pymupdf</div>
+            <div class="env-item"><b>渲染</b>LibreOffice（headless）</div>
+            <div class="env-item"><b>字体</b>装到系统字体目录</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="usage" data-reveal id="usage">
+        <div class="seg-btns" role="group" aria-label="三种用法">
+          <button class="seg-btn" type="button" data-seg="usage" data-value="read" aria-pressed="true"><b>用法一</b>让 Agent 读</button>
+          <button class="seg-btn" type="button" data-seg="usage" data-value="skill" aria-pressed="false"><b>用法二</b>装进技能目录</button>
+          <button class="seg-btn" type="button" data-seg="usage" data-value="lib" aria-pressed="false"><b>用法三</b>当脚本库用</button>
+        </div>
+        <div data-panel="usage">
+          <div class="usage-panel" data-usage="read">
+            <h3>任何 Agent 都行</h3>
+            <p>克隆下来，直接跟 Agent 说：</p>
+            <div class="quote">读一下 <code>image-to-editable-pptx/SKILL.md</code>，按里面的流程把这批图做成可编辑 PPT</div>
+            <p>不依赖任何 Agent 的技能机制，最通用。</p>
+          </div>
+          <div class="usage-panel" data-usage="skill" hidden>
+            <h3>支持技能的 Agent</h3>
+            <p>把整个目录放进该 Agent 的技能目录：</p>
+            <table class="dir-table">
+              <thead><tr><th>Agent</th><th>目录</th></tr></thead>
+              <tbody>
+                <tr><td>WorkBuddy</td><td><code>~/.workbuddy/skills/</code></td></tr>
+                <tr><td>Claude Code</td><td><code>~/.claude/skills/</code> 或项目内 <code>.claude/skills/</code></td></tr>
+                <tr><td>其他</td><td>查该 Agent 的技能 / 规则目录文档</td></tr>
+              </tbody>
+            </table>
+            <p>装完通常说「把这张图做成可编辑 PPT」就能触发。</p>
+          </div>
+          <div class="usage-panel" data-usage="lib" hidden>
+            <h3>不用 Agent</h3>
+            <p><code>scripts/</code> 里的工具本身就能独立跑，参考 <code>examples/example_build.py</code> 写构建脚本即可。从 <code>measure.py</code> 量坐标，到 <code>pptlib</code> 写稿，再到 <code>render.py</code> / <code>verify.py</code> 验收，整条链路都可以手工串起来。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="os-tabs" data-reveal>
+        <div class="seg-btns" role="group" aria-label="LibreOffice 与字体安装">
+          <button class="seg-btn" type="button" data-seg="os" data-value="mac" aria-pressed="true">macOS</button>
+          <button class="seg-btn" type="button" data-seg="os" data-value="win" aria-pressed="false">Windows</button>
+          <button class="seg-btn" type="button" data-seg="os" data-value="linux" aria-pressed="false">Linux</button>
+        </div>
+        <div data-panel="os">
+          <div class="os-panel" data-os="mac">
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>macOS</span></div>
+<pre><code><span class="c"># LibreOffice</span>
+<span class="p">$</span> brew install --cask libreoffice
+
+<span class="c"># 字体 —— 必须装两处，只装第一处 LibreOffice 识别不到</span>
+<span class="p">$</span> cp Font.ttf ~/Library/Fonts/
+<span class="p">$</span> cp Font.ttf /Applications/LibreOffice.app/Contents/Resources/fonts/truetype/</code></pre>
+              <div class="code-actions"><button class="copy" type="button" data-copy="brew install --cask libreoffice">复制 LibreOffice 安装命令</button></div>
+            </div>
+          </div>
+          <div class="os-panel" data-os="win" hidden>
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>Windows</span></div>
+<pre><code><span class="c">:: LibreOffice</span>
+<span class="p">&gt;</span> winget install TheDocumentFoundation.LibreOffice
+
+<span class="c">:: 字体</span>
+<span class="p">&gt;</span> copy Font.ttf C:\Windows\Fonts\</code></pre>
+              <div class="code-actions"><button class="copy" type="button" data-copy="winget install TheDocumentFoundation.LibreOffice">复制 LibreOffice 安装命令</button></div>
+            </div>
+          </div>
+          <div class="os-panel" data-os="linux" hidden>
+            <div class="code-card">
+              <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>Linux</span></div>
+<pre><code><span class="c"># LibreOffice</span>
+<span class="p">$</span> sudo apt install libreoffice
+
+<span class="c"># 字体</span>
+<span class="p">$</span> mkdir -p ~/.local/share/fonts &amp;&amp; cp Font.ttf ~/.local/share/fonts/ &amp;&amp; fc-cache -fv</code></pre>
+              <div class="code-actions"><button class="copy" type="button" data-copy="sudo apt install libreoffice">复制 LibreOffice 安装命令</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="extras" style="grid-template-columns:1fr 1fr">
+        <div class="ext" data-reveal>
+          <h3>非标准环境</h3>
+          <p>可用环境变量或代码指定 LibreOffice 与字体路径：</p>
+          <div class="code-card">
+            <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash &amp; python</span></div>
+<pre><code><span class="p">$</span> export SOFFICE=/path/to/soffice
+
+<span class="k">from</span> platform_paths <span class="k">import</span> font_path_override
+font_path_override(bold=<span class="k">True</span>, italic=<span class="k">False</span>, path=<span class="s">"/my/font.ttf"</span>)</code></pre>
+          </div>
+        </div>
+        <div class="ext" data-reveal>
+          <h3>平台差异都在一个文件里</h3>
+          <p><code>scripts/platform_paths.py</code> 统一解析字体与 LibreOffice 路径，支持 macOS / Windows / Linux，其余脚本不写死任何路径；找不到时抛带排查提示的异常，不静默回退。</p>
+          <p>PowerPoint 的 AppleScript 自动化在 macOS 上通常被权限拦截（<code>-10004</code>），别在这上面浪费时间，直接用 LibreOffice。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="h-faq">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">08 · 常见问题</span>
+        <h2 id="h-faq">踩过的坑，都写在这里</h2>
+        <p>八条来自真实流程的排障记录；点开看原因与做法。</p>
+      </div>
+      <div class="faqs">
+        <details class="faq" data-reveal><summary>渲染出来全是衬线体</summary><div class="body"><p>受限沙箱里 LibreOffice 可能只枚举得到 Arial，其余字体退化成衬线体且不报错。放开沙箱即可（WorkBuddy 上是给 Bash 加 <code>dangerouslyDisableSandbox=true</code>）。</p></div></details>
+        <details class="faq" data-reveal><summary>换了字体后色块全错位</summary><div class="body"><p>文字宽度变了但色块宽度是写死的。用 <code>text_px()</code> 在构建时按<b>最终字号</b>量宽度，不要写死数值。</p></div></details>
+        <details class="faq" data-reveal><summary>抹掉素材文字时把轮廓线也抹坏了</summary><div class="body"><p>不能用矩形框直接 inpaint。只移除<b>不与区域边界相连</b>的深色连通域，保留跨边界相连的轮廓线。</p></div></details>
+        <details class="faq" data-reveal><summary>抠出来的素材带白底</summary><div class="body"><p>裁剪框四角常落在卡片边框上，取出来的背景色是错的。显式传 <code>bg=</code> 指定背景色。</p></div></details>
+        <details class="faq" data-reveal><summary>放大字号后文字互相挤压</summary><div class="body"><p>插入宽度固定时，<b>单纯放大字号没有任何收益</b>。只能靠减少内容：压缩间距、缩小素材占比、缩短标签文字。</p></div></details>
+        <details class="faq" data-reveal><summary>字号标定后整体偏大 1.6 倍</summary><div class="body"><p><code>FONT_K</code> 漏了 <code>px2pt</code>。公式是 <code>内容宽 / (wfrac × 正文行宽 × px2pt)</code>，不是 <code>内容宽 / (wfrac × 正文行宽)</code>。自检：拿一个已知字号跑 <code>final_sz()</code>，换算回渲染字号，确认等于目标值。</p></div></details>
+        <details class="faq" data-reveal><summary>PowerPoint 自动化报 -10004</summary><div class="body"><p>macOS 权限拦截，别在这上面浪费时间，直接用 LibreOffice。</p></div></details>
+        <details class="faq" data-reveal><summary>Linux 上找不到 Arial</summary><div class="body"><p>会自动回退到度量兼容的 Liberation Sans 或 DejaVu Sans，字宽一致，不影响排版。</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="extras" aria-labelledby="h-extras">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">09 · 可选扩展</span>
+        <h2 id="h-extras">明确要求才做的六件事</h2>
+        <p>以下都<b>不是</b>默认流程。只想把图转成 PPT 的话，做到「交付成片」就够了；插入 LaTeX 并推送会改动你的论文仓库，只有明确要求时才执行。</p>
+      </div>
+      <figure class="figure" data-reveal>{{IMG:extras}}</figure>
+
+      <div class="extras">
+        <article class="ext" data-reveal>
+          <h3>字号标定 <span class="flag">明确要求</span></h3>
+          <p>先实测既有图的字号、字体、页面尺寸与正文行宽，再按公式换算。<b>必须实测，不要沿用别处的数字</b>——换一篇稿件、换一个文档类，数值都会变。详见 <code>references/03-typography-fit.md</code>。</p>
+          <div class="code-card">
+            <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>python · 字号标定</span></div>
+<pre><code><span class="c"># K = 内容宽 / (插入宽度系数 × 正文行宽 × px2pt)</span>
+<span class="c">#   px2pt = (幻灯片宽英寸 / 源图宽像素) × 72</span>
+K = content_width / (0.99 * line_width * px2pt)
+pptlib.FONT_K = K
+pptlib.FONT_SCALE = (目标中位渲染字号 * K) / 标定前中位字号</code></pre>
+          </div>
+        </article>
+
+        <article class="ext" data-reveal>
+          <h3>导出无白边矢量 PDF <span class="flag">明确要求</span></h3>
+          <p>按墨迹包围盒裁到内容盒，文字可选中、无白边。</p>
+          <div class="code-card">
+            <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash</span></div>
+<pre><code><span class="p">$</span> python3 scripts/export_pdf.py in.pptx out.pdf</code></pre>
+          </div>
+        </article>
+
+        <article class="ext" data-reveal>
+          <h3>一键流程 <span class="flag">明确要求</span></h3>
+          <p>构建 → 标定 → 导出 → 校验，自动发现 <code>scripts/pNN_build.py</code>，也可显式指定。</p>
+          <div class="code-card">
+            <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash · figpipe</span></div>
+<pre><code><span class="c"># 自动发现 scripts/pNN_build.py</span>
+<span class="p">$</span> python3 scripts/figpipe.py figpdf/
+
+<span class="c"># 或显式指定</span>
+<span class="p">$</span> FIGS=<span class="s">"01:alpha,02:beta"</span> python3 scripts/figpipe.py figpdf/</code></pre>
+          </div>
+        </article>
+
+        <article class="ext" data-reveal>
+          <h3>拆分复合图 <span class="flag">明确要求</span></h3>
+          <p>一张图塞了多个子面板太密时，按 spec 拆成几张独立图。</p>
+          <div class="code-card">
+            <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash</span></div>
+<pre><code><span class="p">$</span> python3 scripts/split_figure.py in.pptx out_dir/ spec.json</code></pre>
+          </div>
+        </article>
+
+        <article class="ext" data-reveal>
+          <h3>诊断图表扎堆 <span class="flag">明确要求</span></h3>
+          <p>区分「内容本身就这么密」（正常，别动正文）与「排版参数导致」（<code>\clearpage</code> 卡点、specifier 允许浮动页）。</p>
+          <div class="code-card">
+            <div class="bar-top"><span class="dot p"></span><span class="dot y"></span><span class="dot c"></span><span>bash</span></div>
+<pre><code><span class="p">$</span> python3 scripts/diagnose_floats.py main.tex \
+    --pdf-dir . --linewidth &lt;实测行宽&gt;</code></pre>
+          </div>
+        </article>
+
+        <article class="ext" data-reveal>
+          <h3>插入 LaTeX 并推送 Overleaf <span class="flag">仅明确要求</span></h3>
+          <p>会修改并推送你的论文仓库，只在明确要求时做。插入宏、图注、Overleaf Git 与浮动体诊断的步骤见 <a href="https://github.com/KTommy-star/image-to-editable-pptx/blob/main/references/05-latex-insert.md">references/05-latex-insert.md</a>。</p>
+          <div class="chips">
+            <a class="chip" href="https://github.com/KTommy-star/image-to-editable-pptx/blob/main/references/05-latex-insert.md">打开 05-latex-insert.md ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="layout" aria-labelledby="h-layout">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker">10 · 目录结构与参与</span>
+        <h2 id="h-layout">仓库里有什么</h2>
+        <p>一份 <code>SKILL.md</code>、5 份 references、16 个 scripts、1 个构建范例；欢迎 Issue，不开放直接修改权限。</p>
+      </div>
+
+      <div class="layout">
+        <div class="tree" data-reveal>
+          <h3>目录结构</h3>
+          <div class="tree-group">
+            <h4>SKILL.md</h4>
+            <p style="margin:0;color:var(--muted);font-size:14px">主入口：9 条铁律 + 三阶段流程</p>
+          </div>
+          <div class="tree-group">
+            <h4>references/ · 5 份</h4>
+            <div class="tree-list">
+              <code>01-environment.md</code><code>02-image-to-pptx.md</code><code>03-typography-fit.md</code><code>04-refine-and-split.md</code><code>05-latex-insert.md</code>
+            </div>
+          </div>
+          <div class="tree-group">
+            <h4>scripts/ · 16 个</h4>
+            <div class="tree-list">
+              <code>pptlib.py</code><code>platform_paths.py</code><code>imgtool.py</code><code>measure.py</code><code>textfit.py</code><code>palette.py</code><code>render.py</code><code>verify.py</code><code>merge.py</code><code>fontalign.py</code><code>export_pdf.py</code><code>figpipe.py</code><code>legacy_enlarge.py</code><code>legacy_export.py</code><code>split_figure.py</code><code>diagnose_floats.py</code>
+            </div>
+          </div>
+          <div class="tree-group">
+            <h4>examples/</h4>
+            <div class="tree-list"><code>example_build.py</code></div>
+          </div>
+        </div>
+
+        <div class="participate" data-reveal>
+          <div class="card">
+            <h3>参与</h3>
+            <p>这个 Skill 欢迎你来用，也欢迎你来说。<b>用起来就好</b>——装上、跑通、拿去做你自己的图，这本身就是最好的反馈。意见和评论随时欢迎，打开 Issues 就行，不用讲究格式；有想法直接说，不用自己动手改。</p>
+            <div class="issue-box">
+              <a class="chip" href="https://github.com/KTommy-star/image-to-editable-pptx/issues">去 Issues 提一条 ↗</a>
+              <a class="chip" href="https://github.com/KTommy-star/image-to-editable-pptx/blob/main/SKILL.md">SKILL.md</a>
+              <a class="chip" href="https://github.com/KTommy-star/image-to-editable-pptx#readme">README</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3>几个一直想改进的方向</h3>
+            <table class="dir-table compact">
+              <tbody>
+                <tr><td><b>文字抹除</b></td><td>现在只按「不与边界相连的连通域」判断，复杂底纹上会失效</td></tr>
+                <tr><td><b>特殊结构</b></td><td>表格、公式、流程图还没有专门的判定规则</td></tr>
+                <tr><td><b>字体匹配</b></td><td>靠 PIL 度量加形状相关性打分，还比较粗糙</td></tr>
+                <tr><td><b>渲染后端</b></td><td>Windows 上或许有比 LibreOffice 更稳的路径</td></tr>
+                <tr><td><b>验收自动化</b></td><td>现在靠人眼逐页对照，能自动化的部分还不少</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="wordmark"><span class="mark">{{MARK}}</span><span>Tomphie<em>.</em></span></div>
+    <p class="sign">Designed &amp; maintained by <b>Tomphie</b> · <a href="https://github.com/KTommy-star">KTommy-star</a></p>
+    <div class="links">
+      <a href="https://github.com/KTommy-star/image-to-editable-pptx">GitHub 仓库</a>
+      <a href="https://github.com/KTommy-star/image-to-editable-pptx#readme">README</a>
+      <a href="https://github.com/KTommy-star/image-to-editable-pptx/blob/main/SKILL.md">SKILL.md</a>
+      <a href="https://github.com/KTommy-star/image-to-editable-pptx/issues">Issues</a>
+      <a href="https://github.com/KTommy-star/image-to-editable-pptx/blob/main/LICENSE">License</a>
+    </div>
+    <p class="fine">代码与文档 MIT。插画为仓库内原创 SVG 示意图（docs/*.svg），只作流程示意，不是界面截图或实验结果；页面字体为系统字体。</p>
+  </div>
+</footer>

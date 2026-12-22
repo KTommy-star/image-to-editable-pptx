@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+*.egg-info/
+.venv/
+venv/
+
+# 中间产物
+output/
+rendered/
+qa/
+figpdf/
+figwork/
+legacywork/
+legacypdf/
+*.pptx
+!examples/*.pptx

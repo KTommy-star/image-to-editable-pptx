@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use image-to-editable-pptx in your work, please cite it as below."
+type: software
+title: "image-to-editable-pptx"
+abstract: "A model-agnostic Agent Skill that reconstructs flat images as genuinely editable PowerPoint: text as text boxes, geometry as native shapes, and visual assets as independent pictures."
+authors:
+  - name: "KTommy-star"
+version: 2.0.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/KTommy-star/image-to-editable-pptx"
+url: "https://ktommy-star.github.io/image-to-editable-pptx/"
+keywords:
+  - agent-skill
+  - powerpoint
+  - pptx
+  - editable-slides
+  - image-to-editable
+  - python
