@@ -455,4 +455,4 @@ python3 scripts/diagnose_floats.py main.tex --pdf-dir . --linewidth <实测行�
 
 ## License
 
-MIT
+MIT (see [LICENSE](LICENSE)); third-party runtime dependencies and their licenses are listed in [NOTICE.md](NOTICE.md).
