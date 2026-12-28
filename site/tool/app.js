@@ -125,6 +125,10 @@ function layers() {
     chip.style.background = o.transparent ? 'transparent' : o.fill || 'var(--wash)'
     const label = document.createElement('span')
     label.textContent = i + 1 + '  ' + (o.type === 'text' ? o.text || '空文本' : names[o.type])
+    if (o.source === 'ocr' && o.confidence < 70) {
+      label.textContent = '待核对 ' + o.confidence + '% · ' + label.textContent
+      btn.classList.add('warn')
+    }
     btn.title = label.textContent
     btn.append(chip, label)
     btn.onclick = () => {
@@ -294,9 +298,9 @@ function example() {
   message('试着点选标题或形状，修改右侧属性。也可以打开、拖入或粘贴自己的图片。')
 }
 $('demo').onclick = example
-function scaled(canvas, limit) {
+function scaled(canvas, limit, maxScale = 1) {
   const image = document.createElement('canvas')
-  const s = Math.min(1, limit / Math.max(canvas.width, canvas.height))
+  const s = Math.min(maxScale, limit / Math.max(canvas.width, canvas.height))
   image.width = Math.max(1, Math.round(canvas.width * s))
   image.height = Math.max(1, Math.round(canvas.height * s))
   const g = image.getContext('2d', { willReadFrequently: true })
@@ -342,7 +346,13 @@ async function openImage(file) {
     original.fillRect(0, 0, width, height)
     original.drawImage(bitmap, 0, 0)
     reset({ width, height, bg, objects: objects.map((o) => fit(o, width, height)) }, file.name)
-    message('找到 ' + objects.length + ' 个候选图形。请核对图层，点击「识别文字」添加文本框。')
+    message(
+      '找到 ' +
+        objects.length +
+        ' 个候选对象。' +
+        (objects.some((o) => o.source === 'plot') ? '图框内的散点保留为独立位图，无法逐点编辑。' : '') +
+        '请核对图层，点击「识别文字」添加文本框。',
+    )
   } catch (error) {
     message('图片未替换。')
     throw error
@@ -377,7 +387,7 @@ $('ocr').onclick = async () => {
   }
   progress('准备在本机识别…')
   try {
-    const g = scaled(source, 2600)
+    const g = scaled(source, 2600, 2)
     const { width, height } = g.canvas
     const [{ pixels }, { recognize, textObjects }] = await Promise.all([
       analyze(g, model.width / width, true),
@@ -407,7 +417,8 @@ $('ocr').onclick = async () => {
     remember()
     model.objects = keep.concat(found)
     board.setView('preview')
-    select(keep.length)
+    const firstUncertain = found.findIndex((o) => o.confidence < 70)
+    select(keep.length + Math.max(0, firstUncertain))
     const unsure = found.filter((o) => o.confidence < 70).length
     message(
       '已添加 ' +
