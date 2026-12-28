@@ -55,3 +55,23 @@ test('keeps a scattered plot region separate from the editable frame', () => {
   assert.equal(objects.filter((o) => o.source === 'plot').length, 1)
   assert.equal(objects.filter((o) => o.type === 'line').length, 4)
 })
+
+test('a regular dashed shaft between two icons stays a single editable arrow', () => {
+  const data = new Uint8ClampedArray(480 * 240 * 4).fill(255)
+  function box(x, y, w, h, c = [0, 0, 0]) {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) data.set(c, 4 * (j * 480 + i))
+  }
+  for (const x of [50, 222]) {
+    box(x, 60, 60, 50, [20, 90, 210])
+    box(x + 10, 50, 40, 70, [20, 90, 210])
+    box(x + 20, 70, 20, 20, [255, 255, 255])
+  }
+  box(112, 81, 8, 8)
+  for (let i = 0; i < 7; i++) box(130 + i * 14, 84, 6, 2)
+  const run = () => shapes({ data, width: 480, height: 240 }, 1).objects.filter((o) => o.dashed)
+  const [arrow] = run()
+  assert.equal(arrow.type, 'arrow')
+  assert.ok(arrow.flipX)
+  box(130, 84, 84, 2, [255, 255, 255])
+  assert.equal(run().length, 0)
+})

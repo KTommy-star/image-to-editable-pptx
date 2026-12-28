@@ -39,7 +39,8 @@ export function shapes({ data, width: w, height: h }, scale) {
   const n = w * h,
     seen = new Uint8Array(n),
     queue = new Int32Array(n)
-  const objects = []
+  const objects = [],
+    marks = []
   let r, g, b, tail
   function push(k) {
     if (seen[k]) return
@@ -74,6 +75,18 @@ export function shapes({ data, width: w, height: h }, scale) {
       if (y) push(idx - w)
       if (y < h - 1) push(idx + w)
     }
+    // Bound the work on noisy photos. Keep small dark marks for the
+    // regular-spacing check only, never export them as individual shapes.
+    if (
+      marks.length < 512 &&
+      tail >= 5 &&
+      tail <= 160 &&
+      Math.max(r, g, b) < 75 &&
+      x1 - x0 <= 18 &&
+      y1 - y0 <= 18 &&
+      Math.max(x1 - x0, y1 - y0) >= 3
+    )
+      marks.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, area: tail })
     if (tail < 24) continue
     const bw = x1 - x0 + 1,
       bh = y1 - y0 + 1,
@@ -113,6 +126,18 @@ export function shapes({ data, width: w, height: h }, scale) {
       const runs = (hist, length, vertical) => {
         if (length < Math.max(36, Math.min(w, h) * 0.06)) return false
         let found = false
+        // A junction may have split an antialiased line across two
+        // components. Require visible dark ink along the full span.
+        if (length >= 80)
+          for (let i = 0; i < hist.length; i++) {
+            if (hist[i] < length * 0.4 || hist[i] >= length * 0.7) continue
+            let covered = 0
+            for (let j = 0; j < length; j++) {
+              const pos = 4 * ((y0 + (vertical ? j : i)) * w + x0 + (vertical ? i : j))
+              if (Math.max(data[pos], data[pos + 1], data[pos + 2]) < 145) covered++
+            }
+            if (covered >= length * 0.88) hist[i] = covered
+          }
         for (let i = 0; i < hist.length; i++) {
           if (hist[i] < length * 0.7) continue
           const a = i
@@ -121,8 +146,9 @@ export function shapes({ data, width: w, height: h }, scale) {
           const cross = vertical ? rows : cols
           const left = Math.max(...cross.subarray(0, 12)),
             right = Math.max(...cross.subarray(length - 12))
-          const arrow = Math.max(left, right) > i - a + 4 && Math.min(left, right) <= i - a + 2
-          addStroke(vertical, pos, left > right, arrow, Math.max(arrow ? 3 : 2, i - a + 1))
+          const tip = (v) => v > i - a + 4 && v <= Math.max(18, (i - a + 1) * 6)
+          const arrow = tip(left) !== tip(right)
+          addStroke(vertical, pos, tip(left), arrow, Math.max(arrow ? 3 : 2, i - a + 1))
           found = true
         }
         return found
@@ -268,8 +294,9 @@ export function shapes({ data, width: w, height: h }, scale) {
           return (
             Math.abs(a.x - o.x) <= scale * 3 &&
             Math.abs(a.y - o.y) <= scale * 3 &&
-            Math.abs(a.w - o.w) <= scale * 15 &&
-            Math.abs(a.h - o.h) <= scale * 15
+            (Math.abs(a.w - o.w) <= scale * 15 ||
+              (a.h === 1 && o.h === 1 && a.fill === o.fill && a.w > o.w)) &&
+            (Math.abs(a.h - o.h) <= scale * 15 || (a.w === 1 && o.w === 1 && a.fill === o.fill && a.h > o.h))
           )
         return (
           a.fill === o.fill &&
@@ -285,10 +312,69 @@ export function shapes({ data, width: w, height: h }, scale) {
     if (o.type === 'picture') pictures++
     kept.push(o)
   }
+  if (pictures >= 2 && marks.length < 512) addDashedArrows(kept, marks, scale)
   const plot = framedPlot(kept, data, w, h, scale)
   if (plot && pictures < 32 && kept.length < 180)
     kept.unshift({ type: 'picture', ...plot, crop: plot, trim: false, source: 'plot' })
   return { bg, objects: kept }
+}
+
+// Accept a dashed arrow only between two nearby pieces of artwork,
+// with a larger tip and at least five regularly spaced shaft marks.
+function addDashedArrows(objects, marks, scale) {
+  const icons = objects.filter((o) => o.type === 'picture')
+  const near = (p) =>
+    icons.find((o) => {
+      const x = p.x * scale,
+        y = p.y * scale
+      return Math.hypot(Math.max(o.x - x, x - o.x - o.w, 0), Math.max(o.y - y, y - o.y - o.h, 0)) <= 8 * scale
+    })
+  const dashes = marks.filter((m) => m.area <= 24)
+  for (const tip of marks) {
+    if (tip.area < 36 || objects.length >= 180) continue
+    const from = near(tip)
+    if (!from) continue
+    const local = dashes.filter((d) => Math.hypot(d.x - tip.x, d.y - tip.y) < 300)
+    if (local.length > 80) continue
+    for (const end of local) {
+      const to = near(end)
+      if (!to || from === to) continue
+      const dx = end.x - tip.x,
+        dy = end.y - tip.y,
+        len = Math.hypot(dx, dy)
+      if (len < 48) continue
+      const hits = []
+      for (const d of local) {
+        const x = d.x - tip.x,
+          y = d.y - tip.y,
+          t = (x * dx + y * dy) / len
+        if (t > 5 && t <= len + 0.1 && Math.abs(x * dy - y * dx) < len * 2) hits.push(t)
+      }
+      if (hits.length < 5) continue
+      hits.sort((a, b) => a - b)
+      const gap = (len - hits[0]) / (hits.length - 1)
+      if (
+        gap < 6 ||
+        gap > 24 ||
+        hits[0] > gap * 2 ||
+        hits.some((v, i) => Math.abs(v - hits[0] - i * gap) > gap * 0.22)
+      )
+        continue
+      objects.push({
+        type: 'arrow',
+        dashed: true,
+        fill: '#222222',
+        weight: Math.max(1, Math.round((gap * scale) / 6)),
+        x: Math.round(Math.min(tip.x, end.x) * scale),
+        y: Math.round(Math.min(tip.y, end.y) * scale),
+        w: Math.max(1, Math.round(Math.abs(dx) * scale)),
+        h: Math.max(1, Math.round(Math.abs(dy) * scale)),
+        flipX: dx > 0,
+        flipY: dy > 0,
+      })
+      break
+    }
+  }
 }
 
 // Preserve a dense scatter field as one bounded picture. Require a

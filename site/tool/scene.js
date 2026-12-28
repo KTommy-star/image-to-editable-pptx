@@ -97,6 +97,7 @@ export function paint(g, o, picture) {
   } else if (isLine(o)) {
     const [ax, ay, bx, by] = endpoints(o)
     g.beginPath()
+    if (o.dashed) g.setLineDash([o.weight * 3, o.weight * 3])
     g.moveTo(ax, ay)
     g.lineTo(bx, by)
     g.strokeStyle = o.fill

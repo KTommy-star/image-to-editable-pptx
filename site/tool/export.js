@@ -52,6 +52,7 @@ export async function makeSlides(model, picture) {
         line: {
           color: color(o.fill),
           width: Math.max(0.25, o.weight * inch * 72),
+          dashType: o.dashed ? 'dash' : 'solid',
           endArrowType: o.type === 'arrow' ? 'triangle' : 'none',
         },
       })
