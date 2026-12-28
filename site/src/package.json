@@ -1,0 +1,16 @@
+{
+  "name": "image-to-editable-pptx-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node vendor.mjs"
+  },
+  "devDependencies": {
+    "pptxgenjs": "4.0.1",
+    "fflate": "0.8.4",
+    "tesseract.js": "7.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "esbuild": "0.28.2"
+  }
+}

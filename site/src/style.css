@@ -177,13 +177,9 @@ code { font-family: var(--mono); }
 }
 .skip:focus { top: 12px; }
 
-.only-dark { display: none; }
-:root[data-theme="dark"] .only-dark { display: block; }
-:root[data-theme="dark"] .only-light { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .only-dark { display: block; }
-  :root:not([data-theme="light"]) .only-light { display: none; }
-}
+picture[data-art] { display: block; }
+.nav a.tool-entry { color: var(--link); font-weight: 800; text-decoration: underline; text-underline-offset: 5px; }
+
 .img-pair img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--border); }
 
 /* ---------- scroll progress ---------- */
@@ -381,6 +377,8 @@ h2 {
 .qstep ul li::marker { color: var(--blue-2); }
 .qstep ul code { font-size: .86em; background: var(--bg-2); border-radius: 5px; padding: 0 5px; }
 .qstep-side { display: grid; gap: 10px; min-width: 0; }
+.qstep, .qstep-side, .ext { min-width: 0; overflow-wrap: anywhere; }
+.qsteps, .qstep-side, .ext { grid-template-columns: minmax(0, 1fr); }
 .qstep .code-card pre { font-size: 12.2px; }
 
 .visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -17,6 +17,9 @@
     theme = next;
     if (theme === 'auto') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
+    document.querySelectorAll('picture[data-art] source').forEach(function (source) {
+      source.media = theme === 'auto' ? '(prefers-color-scheme: dark)' : (theme === 'dark' ? 'all' : 'not all');
+    });
     if (themeBtn) {
       themeBtn.textContent = THEME_LABEL[theme];
       themeBtn.setAttribute('aria-label', THEME_LABEL[theme] + '，点击切换');

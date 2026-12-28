@@ -24,6 +24,8 @@
 
 ---
 
+**[在浏览器中在线重建 PPT →](https://ktommy-star.github.io/image-to-editable-pptx/tool/)**　在浏览器中识别文字与简单图形，校正对象后导出原生 PowerPoint。文件由当前设备处理，无需登录。
+
 ## 它解决什么问题
 
 图片好看，但改不动——改一个字要回到原工具重新导出，甚至重新生成。

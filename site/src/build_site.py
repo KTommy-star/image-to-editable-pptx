@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
-"""Build the self-contained image-to-editable-pptx project page.
-
-    python3 site/src/build_site.py            # write site/index.html
-    python3 site/src/build_site.py --check    # verify site/index.html matches a rebuild
-
-Inputs
-    site/src/style.css   page CSS (stone / blue / emerald tokens from docs/gen_diagrams.py)
-    site/src/body.html   page markup with {{IMG:name}} placeholders
-    site/src/app.js      theme toggle, motion pause, copy buttons, tabs
-    docs/*-{light,dark}.svg   README illustration pairs, embedded as data-URI images
-
-Everything is inlined: the built page makes no external requests except links.
-The docs SVGs keep their own <style> blocks and gradient ids, so they are embedded
-as base64 <img> data URIs instead of inline SVG (no selector or id collisions).
-"""
+"""Build the landing page and same-origin, theme-aware artwork under site/art/."""
 from __future__ import annotations
 
 import argparse
+import shutil
+import html
 import base64
 import hashlib
 import re
@@ -68,18 +56,24 @@ def read(p: Path) -> str:
     return p.read_text(encoding="utf-8")
 
 
-def data_uri(svg: str) -> str:
-    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
-
-
 def img_block(name: str) -> str:
     light, dark, alt, w, h = IMG[name]
-    l_svg = read(ROOT / light)
-    d_svg = read(ROOT / dark)
+    alt = html.escape(alt)
+    loading = 'fetchpriority="high"' if name == 'hero' else ('loading="lazy"' if name != 'mark' else '')
     return (
-        f'<span class="img-pair only-light"><img src="{data_uri(l_svg)}" alt="{alt}" width="{w}" height="{h}" decoding="async"></span>'
-        f'<span class="img-pair only-dark"><img src="{data_uri(d_svg)}" alt="{alt}" width="{w}" height="{h}" decoding="async"></span>'
+        f'<picture class="img-pair" data-art>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="art/{Path(dark).name}">'
+        f'<img src="art/{Path(light).name}" alt="{alt}" width="{w}" height="{h}" decoding="async" {loading}>'
+        f'</picture>'
     )
+
+
+def stage_art() -> None:
+    target = SITE / 'art'
+    target.mkdir(exist_ok=True)
+    for pair in IMG.values():
+        for path in pair[:2]:
+            shutil.copyfile(ROOT / path, target / Path(path).name)
 
 
 def build() -> str:
@@ -162,6 +156,7 @@ def main() -> int:
             return 1
         print(f"site/index.html  {size_kb:.1f} KB  md5 {digest}  SITE CHECK OK")
         return 0
+    stage_art()
     target.write_text(out, encoding="utf-8")
     print(f"site/index.html  {size_kb:.1f} KB  md5 {digest}")
     return 0
