@@ -1,5 +1,6 @@
+import { separate } from './split.js'
 import { $, notify } from './ui.js'
-import { fit, paint, clamp, isLine, colorAt, endpoints, create } from './scene.js'
+import { fit, paint, vectorPath, clamp, isLine, colorAt, endpoints, create } from './scene.js'
 
 const icons = {
   select: 'M5 3l14 10-6 1 4 6-3 1-4-6-4 5Z',
@@ -11,6 +12,7 @@ const icons = {
   arrow: 'M4 20 20 4m-11 0h11v11',
   picture: 'M3 3h18v18H3zM4 17l5-6 4 3 3-4 5 6M11 8a1 1 0 1 0-2 0 1 1 0 1 0 2 0',
 }
+const hitContext = document.createElement('canvas').getContext('2d')
 function hit(o, x, y, tol) {
   if (isLine(o)) {
     const [ax, ay, bx, by] = endpoints(o)
@@ -20,6 +22,11 @@ function hit(o, x, y, tol) {
     return Math.hypot(x - ax - dx * t, y - ay - dy * t) < Math.max(tol, o.weight / 2)
   }
   if (x < o.x || x > o.x + o.w || y < o.y || y > o.y + o.h) return false
+  if (o.type === 'vector') {
+    vectorPath(hitContext, o)
+    hitContext.lineWidth = Math.max(4, o.weight)
+    return (!o.transparent && hitContext.isPointInPath(x, y, 'evenodd')) || hitContext.isPointInStroke(x, y)
+  }
   if (o.type === 'ellipse') return ((x - o.x) / o.w - 0.5) ** 2 + ((y - o.y) / o.h - 0.5) ** 2 <= 0.25
   return true
 }
@@ -91,6 +98,7 @@ export function editor({ source, model, selected, select, remember, refresh, pic
   function setView(value) {
     view = value
     for (const btn of views) btn.setAttribute('aria-pressed', value === btn.dataset.view)
+    canvas.style.touchAction = value === 'source' ? 'auto' : 'none'
     if (view === 'source') setTool('select')
     if (tool === 'pick' && view !== 'overlay') setTool('select')
     draw()
@@ -98,6 +106,8 @@ export function editor({ source, model, selected, select, remember, refresh, pic
   function setTool(value) {
     tool = value
     for (const btn of types) btn.setAttribute('aria-pressed', value === btn.dataset.type)
+    $('split').setAttribute('aria-pressed', value === 'split')
+    if (value === 'split') setView('preview')
     $('pick').setAttribute('aria-pressed', value === 'pick')
     if (value !== 'select' && (view === 'source' || value === 'picture' || value === 'pick'))
       setView('overlay')
@@ -105,11 +115,13 @@ export function editor({ source, model, selected, select, remember, refresh, pic
     $('hint').textContent =
       value === 'select'
         ? '点选对象，拖动移动，拖角点缩放。方向键可微调。'
-        : value === 'pick'
-          ? '在原图上点选所需颜色。'
-          : value === 'picture'
-            ? '拖框裁取局部素材，保留原始宽高比。'
-            : '在画布上拖框添加对象。按 Esc 取消。'
+        : value === 'split'
+          ? '在已选曲线上拖框，框内笔画将成为独立对象。按 Esc 取消。'
+          : value === 'pick'
+            ? '在原图上点选所需颜色。'
+            : value === 'picture'
+              ? '拖框裁取局部素材，保留原始宽高比。'
+              : '在画布上拖框添加对象。按 Esc 取消。'
     draw()
   }
   for (const btn of views) btn.onclick = () => setView(btn.dataset.view)
@@ -123,9 +135,15 @@ export function editor({ source, model, selected, select, remember, refresh, pic
     )
     btn.onclick = () => setTool(type)
   }
+  $('split').onclick = () => {
+    setTool(tool === 'split' ? 'select' : 'split')
+    if (tool === 'split') canvas.scrollIntoView({ block: 'nearest' })
+  }
   $('pick').onclick = () => setTool(tool === 'pick' ? 'select' : 'pick')
   $('zoom').onchange = () => {
-    canvas.style.width = Number($('zoom').value) * 100 + '%'
+    const k = Number($('zoom').value)
+    canvas.style.width = k * 100 + '%'
+    canvas.style.maxWidth = 'calc((72vh - 36px) * ' + (k * model().width) / model().height + ')'
     draw()
   }
   new ResizeObserver(draw).observe(canvas)
@@ -241,6 +259,18 @@ export function editor({ source, model, selected, select, remember, refresh, pic
         draw()
         return
       }
+      if (type === 'split') {
+        const m = model(),
+          idx = m.objects.indexOf(selected())
+        const pieces = separate(selected(), box)
+        setTool('select')
+        if (m.objects.length >= 500) return notify('已达到单页 500 个对象上限。')
+        if (!pieces) return notify('请在选中曲线上框住部分笔画，框内外都要有内容。')
+        remember()
+        m.objects.splice(idx, 1, ...pieces)
+        select(idx + 1)
+        return
+      }
       const o = create(type, box, source.getContext('2d'))
       if (isLine(o)) Object.assign(o, { flipX, flipY })
       setTool('select')
@@ -270,7 +300,7 @@ export function editor({ source, model, selected, select, remember, refresh, pic
     reset(view) {
       drag = null
       $('zoom').value = '1'
-      canvas.style.width = '100%'
+      $('zoom').onchange()
       setTool('select')
       setView(view)
     },

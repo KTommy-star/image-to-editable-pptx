@@ -18,6 +18,7 @@ const props = [
   'font',
   'align',
   'bold',
+  'vertical',
   'fill',
   'stroke',
 ]
@@ -63,7 +64,8 @@ const board = editor({
 })
 
 function state() {
-  return { model: structuredClone(model), index }
+  // Geometry is immutable. Share its vertices between undo snapshots.
+  return { model: { ...model, objects: model.objects.map((o) => ({ ...o })) }, index }
 }
 function remember(id) {
   if (field && field === id) return
@@ -88,6 +90,7 @@ $('undo').onclick = () => restore(history, future)
 $('redo').onclick = () => restore(future, history)
 function select(i) {
   index = i
+  if (selected() && !matches(selected())) $('filter').value = ''
   field = null
   refresh()
   const row = $('layers').querySelector('[aria-pressed=true]')
@@ -115,30 +118,51 @@ function add(o) {
   model.objects.push(fit(o, model.width, model.height))
   select(model.objects.length - 1)
 }
+function matches(o) {
+  const f = $('filter').value
+  if (!f) return true
+  if (f === 'label') return !!o.label
+  if (f === 'shape') return !['text', 'vector', 'picture'].includes(o.type)
+  return o.type === f
+}
+// Keep the layer DOM stable during keyboard edits and repeated selections.
 function layers() {
-  const nodes = document.createDocumentFragment()
-  for (let i = model.objects.length - 1; i >= 0; i--) {
-    const o = model.objects[i]
-    const btn = document.createElement('button')
+  const list = $('layers')
+  const objects = model.objects
+  while (list.children.length > objects.length) list.lastElementChild.remove()
+  let visible = 0
+  for (let i = objects.length - 1; i >= 0; i--) {
+    const o = objects[i]
+    let btn = list.children[objects.length - 1 - i]
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.append(document.createElement('i'), document.createElement('span'))
+      list.append(btn)
+    }
+    btn.dataset.index = i
+    btn.hidden = !matches(o)
+    if (!btn.hidden) visible++
     btn.setAttribute('aria-pressed', i === index)
-    const chip = document.createElement('i')
-    chip.style.background = o.transparent ? 'transparent' : o.fill || 'var(--wash)'
-    const label = document.createElement('span')
-    label.textContent = i + 1 + '  ' + (o.type === 'text' ? o.text || '空文本' : names[o.type])
-    if (o.source === 'ocr' && o.confidence < 70) {
-      label.textContent = '待核对 ' + o.confidence + '% · ' + label.textContent
-      btn.classList.add('warn')
+    btn.firstElementChild.style.background = o.transparent ? 'transparent' : o.fill || 'var(--wash)'
+    const review = o.label || (o.source === 'ocr' && o.confidence < 70)
+    const title =
+      o.type === 'text' ? o.text || '空文本' : o.label ? '轮廓文字 ' + (o.guess || '') : names[o.type]
+    const name = (review ? '待核对 · ' : '') + (i + 1) + '  ' + title
+    btn.classList.toggle('review', !!review)
+    if (btn.title !== name) {
+      btn.title = name
+      btn.lastElementChild.textContent = name
     }
-    btn.title = label.textContent
-    btn.append(chip, label)
-    btn.onclick = () => {
-      board.setTool('select')
-      select(i)
-      $('layers').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true })
-    }
-    nodes.append(btn)
   }
-  $('layers').replaceChildren(nodes)
+  $('noLayers').hidden = visible > 0 || !objects.length
+}
+$('filter').onchange = layers
+$('layers').onclick = (e) => {
+  const btn = e.target.closest('button')
+  if (!btn) return
+  board.setTool('select')
+  select(+btn.dataset.index)
+  btn.focus({ preventScroll: true })
 }
 function refresh(mode) {
   board.draw()
@@ -160,12 +184,18 @@ function refresh(mode) {
       ? names[o.type] +
         (o.source === 'ocr' && o.confidence !== undefined ? ' · 置信度 ' + o.confidence + '%' : '')
       : '未选择'
+    $('ocr').hidden = !!model.method && !busy
     layers()
   }
   if (!o) return
   const isText = o.type === 'text',
     pic = o.type === 'picture'
   $('words').hidden = $('textProps').hidden = !isText
+  $('split').hidden = o.type !== 'vector' || !!o.weight
+  $('switchLabel').hidden = !o.outline && o.type !== 'vector'
+  $('switchLabel').textContent = o.type === 'vector' ? '转为文本框' : '还原字形轮廓'
+  $('vertical').checked = !!o.vertical
+  if (o.type === 'vector' && o.label) $('kind').textContent = '待核对 · 轮廓文字'
   $('paint').hidden = pic
   $('cut').hidden = !pic
   $('strokeProps').hidden = pic || isText
@@ -205,6 +235,54 @@ for (const id of [...props, 'bg']) {
     refresh('drag')
   }
 }
+$('switchLabel').onclick = () => {
+  const o = selected()
+  if (!o || !editable()) return
+  remember()
+  if (o.type === 'vector') {
+    const vertical = !!o.vertical
+    const text = o.guess || ''
+    const font = /[\u3400-\u9fff]/u.test(text) ? 'Microsoft YaHei' : 'Arial'
+    const ctx = document.createElement('canvas').getContext('2d')
+    ctx.font = '100px "' + font + '"'
+    const size = Math.max(
+      1,
+      Math.min(
+        (vertical ? o.w : o.h) / 1.17,
+        ((vertical ? o.h : o.w) * 98) / Math.max(ctx.measureText(text).width, 1),
+      ),
+    )
+    model.objects[index] = {
+      type: 'text',
+      x: o.x,
+      y: o.y,
+      w: o.w,
+      h: o.h,
+      vertical,
+      size,
+      font,
+      align: 'center',
+      bold: false,
+      fill: o.fill,
+      text,
+      outline: o,
+    }
+  } else if (o.outline) {
+    const ref = o.outline
+    model.objects[index] = fit(
+      { ...ref, guess: o.text, x: o.x + (o.w - ref.w) / 2, y: o.y + (o.h - ref.h) / 2 },
+      model.width,
+      model.height,
+    )
+  }
+  board.setTool('select')
+  board.setView('preview')
+  select(index)
+  if (selected().type === 'text') {
+    $('text').focus()
+    $('text').select()
+  }
+}
 $('fitText').onclick = () => {
   const o = selected()
   if (o?.type !== 'text') return
@@ -214,7 +292,17 @@ $('fitText').onclick = () => {
   g.font = font({ ...o, size: 100 })
   const lines = o.text.split('\n')
   const longest = Math.max(...lines.map((row) => g.measureText(row).width), 1)
-  o.size = Math.max(1, Math.floor(10 * Math.min(4096, (o.w * 98) / longest, o.h / lines.length / 1.17)) / 10)
+  o.size = Math.max(
+    1,
+    Math.floor(
+      10 *
+        Math.min(
+          4096,
+          ((o.vertical ? o.h : o.w) * 98) / longest,
+          (o.vertical ? o.w : o.h) / lines.length / 1.17,
+        ),
+    ) / 10,
+  )
   board.setView('preview')
   refresh()
 }
@@ -236,7 +324,7 @@ $('remove').onclick = () => {
   remember()
   model.objects.splice(index, 1)
   board.setTool('select')
-  select(Math.min(index, model.objects.length - 1))
+  select($('filter').value ? model.objects.findLastIndex(matches) : Math.min(index, model.objects.length - 1))
 }
 $('clear').onclick = () => {
   remember()
@@ -276,13 +364,15 @@ document.addEventListener('keydown', (e) => {
 function setBusy(value, ocr = false) {
   busy = value
   document.querySelector('.workspace').inert = value
-  for (const key of ['file', 'demo', 'lang', 'export']) $(key).disabled = value
+  for (const key of ['file', 'demo', 'lang', 'export', 'method']) $(key).disabled = value
+  $('ocr').hidden = !!model.method && !ocr
   $('ocr').disabled = value && !ocr
   $('ocr').textContent = ocr ? '取消识别' : '识别文字'
 }
 function reset(data, title, example = false) {
   revision++
   model = data
+  $('filter').value = ''
   crops.clear()
   name = title
   $('sourceName').textContent = title + '  ·  ' + model.width + ' × ' + model.height
@@ -351,7 +441,7 @@ async function openImage(file) {
         objects.length +
         ' 个候选对象。' +
         (objects.some((o) => o.source === 'plot') ? '图框内的散点保留为独立位图，无法逐点编辑。' : '') +
-        '请核对图层，点击「识别文字」添加文本框。',
+        '浅底结构图可用「科研图精拆」，普通图片请点「识别文字」。',
     )
   } catch (error) {
     message('图片未替换。')
@@ -370,6 +460,58 @@ document.addEventListener('paste', (e) => {
   }
 })
 
+$('method').onclick = async () => {
+  if (!editable()) return
+  const job = (processing = { cancelled: false })
+  const current = revision
+  setBusy(true, true)
+  const progress = (s) => {
+    if (!job.cancelled) message(s)
+  }
+  try {
+    progress('正在分离模块、连线和标签…')
+    const { traceImage, readLabels } = await import('./method.js')
+    if (job.cancelled) return
+    const edge = Math.min(
+      2560,
+      Math.floor(
+        Math.sqrt((4100000 * Math.max(model.width, model.height)) / Math.min(model.width, model.height)),
+      ),
+    )
+    const g = scaled(source, edge)
+    const { width, height } = model
+    const scale = width / g.canvas.width
+    const result = await traceImage(g, scale, job)
+    if (job.cancelled) return
+    if (result.objects.length + result.labels.length > 500)
+      throw Error('对象超过 500 个，请裁出单个子图重试。')
+    const objects = await readLabels(result, g, scale, width, height, $('lang').value, progress, job)
+    if (job.cancelled || current !== revision) return
+    if (!objects.length) throw Error('没有找到可拆解的对象，请使用普通识别。')
+    remember()
+    $('filter').value = ''
+    model = { width, height, bg: result.bg, objects: objects.map((o) => fit(o, width, height)), method: true }
+    board.setTool('select')
+    board.setView('preview')
+    select(-1)
+    const fallback = objects.filter((o) => o.label).length
+    message(
+      (result.ocrFailed ? '识别失败，已保留原始轮廓。' : '') +
+        '已精拆 ' +
+        objects.length +
+        ' 个对象。' +
+        (fallback ? fallback + ' 组疑似标签保留为轮廓，请核对。' : '') +
+        '可撤销本次重建。',
+    )
+  } catch (e) {
+    progress(e.message)
+  } finally {
+    if (processing === job) {
+      processing = null
+      setBusy(false)
+    }
+  }
+}
 $('ocr').onclick = async () => {
   if (processing) {
     processing.cancelled = true

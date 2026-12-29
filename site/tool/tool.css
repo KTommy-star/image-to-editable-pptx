@@ -14,6 +14,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+#method,
 #ocr {
   background: var(--wash);
   color: var(--accent);
@@ -178,14 +179,15 @@ canvas {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
-  .inspector h3 {
+  .inspector .layer-head {
     grid-area: 1/2;
     align-self: center;
   }
   .inspector hr {
     display: none;
   }
-  #layers {
+  #layers,
+  #noLayers {
     grid-area: 2/2;
     max-height: 400px;
   }
@@ -249,5 +251,50 @@ canvas {
   }
   .views button {
     flex: 1;
+  }
+}
+
+.layer-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.layer-filter #filter {
+  width: auto;
+  min-height: 30px;
+  margin: 0;
+  padding: 5px 7px;
+}
+#switchLabel,
+#split {
+  color: var(--accent);
+}
+#split[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on);
+}
+#layers button.review {
+  color: light-dark(#965000, #ffcf83);
+}
+#method {
+  background: var(--accent);
+  color: var(--on);
+}
+@media (max-width: 560px) {
+  .actions .row:last-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .actions #lang {
+    width: 100%;
+  }
+  .actions #method {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .actions #ocr[hidden] + #export {
+    grid-column: 1 / -1;
   }
 }

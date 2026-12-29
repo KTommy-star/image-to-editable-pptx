@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="识别文字和几何图形，框选独立素材，再导出可编辑的 PowerPoint。文件仅在浏览器内处理。">
+  <meta name="description" content="将浅底科研图拆成文字、形状、连线和独立图片，导出可编辑的 PowerPoint。文件仅在浏览器内处理。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>图片转可编辑 PPT · image-to-editable-pptx</title>
   <link rel="icon" href="icon.svg">
@@ -21,7 +21,7 @@
   </div></header>
   <main class="wrap" id="main">
     <div class="intro">
-      <div><h1>图片转可编辑 PPT</h1><p>识别文字和几何图形，框选独立素材，再导出可编辑的 PowerPoint。</p></div>
+      <div><h1>图片转可编辑 PPT</h1><p>打开浅底方法图，选择「科研图精拆」分离文字、模块和连线，再导出 PowerPoint。</p></div>
       <span class="local"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>文件仅在本机处理</span>
     </div>
     <noscript>请在浏览器启用 JavaScript 以使用此工具。</noscript>
@@ -33,6 +33,7 @@
       </div>
       <div class="row">
         <select id="lang" aria-label="文字识别语言"><option value="chi_sim+eng">简中 + 英文</option><option value="eng">英文</option><option value="chi_sim">简体中文</option></select>
+        <button id="method" title="从浅底方法图重建文字、模块、连线和自由曲线，可撤销">科研图精拆</button>
         <button id="ocr">识别文字</button>
         <button class="primary" id="export">导出 PPTX ↓</button>
       </div>
@@ -81,12 +82,14 @@
           <span id="kind" class="hint"></span>
         </div>
         <div id="properties" class="stack">
+          <button class="mini" id="split" aria-pressed="false" hidden>框选分离曲线</button>
+          <button class="mini" id="switchLabel"  hidden>转为文本框</button>
           <label id="words">文字<textarea rows="2" id="text" maxlength="1600"></textarea></label>
           <div id="textProps" class="fields">
             <label>字号 / px<input type="number" id="size" min="1" max="4096" step="0.1"></label>
             <label>对齐<select id="align"><option value="left">靠左</option><option value="center">居中</option><option value="right">靠右</option></select></label>
             <label>字体<select id="font"><option>Arial</option><option>Microsoft YaHei</option><option>PingFang SC</option><option>Noto Sans CJK SC</option><option>Times New Roman</option><option>Georgia</option></select></label>
-            <label><input type="checkbox" id="bold">加粗</label>
+            <label><input type="checkbox" id="bold">加粗</label><label><input type="checkbox" id="vertical">竖排 90°</label>
             <button class="mini" id="fitText">适配字号</button>
           </div>
           <div id="paint" class="fields">
@@ -112,12 +115,14 @@
         </div>
         <p class="hint" id="empty">拖框添加对象，或点选已有图层来设置文字、颜色和位置。</p>
         <hr>
-        <h3>图层</h3>
-        <div id="layers" aria-label="选择图层"></div>
+        <div class="between layer-head"><h3>图层</h3><label class="layer-filter">筛选<select id="filter" aria-label="按类型筛选图层"><option value="">全部</option><option value="text">文字</option><option value="label">待核对轮廓</option><option value="vector">自由曲线</option><option value="shape">基础形状</option><option value="picture">图片</option></select></label></div>
+        <p id="noLayers" class="hint" hidden>此类型暂无图层。</p><div id="layers" aria-label="选择图层"></div>
       </aside>
     </div>
     <details class="help"><summary>如何从截图得到可编辑的 PPT？</summary>
-      <p>打开或拖入 PNG、JPEG、WebP。工具先查找纯色形状和连线。部分图标和带封闭边框的密集彩色散点会保留为独立位图，可移动、缩放，内部文字和数据点无法单独编辑。按「识别文字」才会加载所选语言包，重复识别会替换未手动修改的识别文本。文字、形状和裁下的素材会分别成为 PowerPoint 对象。</p>
+      <p><strong>科研方法图</strong>　适合白色或浅色背景的结构图。先选择语言，点击「科研图精拆」。工具会从原图重新分离形状、箭头和标签，替换当前图层，支持撤销。表格、深色图和大面积照片建议用普通识别。</p>
+      <p>照片切片保留为独立图片。复杂线条和不确定的字形会转为可缩放的自由曲线，可在 PowerPoint 中编辑顶点。相连的笔画可能合并。选中自由曲线，点击「框选分离曲线」后在画布上框出一段，即可分别移动和改色。筛选「待核对轮廓」可逐项转成文本框，数字、公式和上下标请对照原图。</p>
+      <p>打开或拖入 PNG、JPEG、WebP。工具先查找纯色形状和连线。部分图标和带封闭边框的密集彩色散点会保留为独立位图，可移动、缩放，内部文字和数据点无法单独编辑。开始识别或精拆时才加载语言包。纯英文图可选「英文」以减少下载。重复普通识别会替换未手动修改的识别文本。文字、形状和裁下的素材会分别成为 PowerPoint 对象。</p>
       <p>复杂截图需人工校对。原图描摹模式中拖框补充遗漏的文字、几何形状与局部位图，切换到重建预览检查结果。裁素材只选独立图标或照片，避免把文字一起裁入，单个素材不得超过整页面积的 55%。原图不会作为背景导出。</p>
       <p>单次重建一页，原图与局部图片合计各限 2400 万像素，导出前自动检查对象数量和边界。字体会依赖打开 PPT 的设备。方向键微调，Shift 加速，Delete 删除，Ctrl / ⌘ + Z 撤销。</p>
     </details>

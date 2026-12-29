@@ -24,7 +24,7 @@
 
 ---
 
-**[在浏览器中在线重建 PPT →](https://ktommy-star.github.io/image-to-editable-pptx/tool/)**　在浏览器中识别文字与简单图形，校正对象后导出原生 PowerPoint。文件由当前设备处理，无需登录。
+**[在浏览器中在线重建 PPT →](https://ktommy-star.github.io/image-to-editable-pptx/tool/)**　浅底方法图可选「科研图精拆」，将标签、模块、连线和照片分层后导出 PowerPoint。复杂线条与识别不确定的字形保留为自由曲线，可框选分离或转成文本框。照片只能整张编辑。文件由当前设备处理，无需登录。
 
 ## 它解决什么问题
 

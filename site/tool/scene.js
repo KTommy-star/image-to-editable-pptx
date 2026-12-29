@@ -7,6 +7,7 @@ export const names = {
   line: '直线',
   arrow: '箭头',
   picture: '独立图片',
+  vector: '自由曲线',
 }
 export const isLine = (o) => ['line', 'arrow'].includes(o.type)
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
@@ -77,6 +78,14 @@ export function endpoints(o) {
   const { x, y, w, h } = o
   return [x + (o.flipX ? w : 0), y + (o.flipY ? h : 0), x + (o.flipX ? 0 : w), y + (o.flipY ? 0 : h)]
 }
+export function vectorPath(g, o) {
+  g.beginPath()
+  for (const points of o.paths) {
+    g.moveTo(o.x + points[0] * o.w, o.y + points[1] * o.h)
+    for (let j = 2; j < points.length; j += 2) g.lineTo(o.x + points[j] * o.w, o.y + points[j + 1] * o.h)
+    g.closePath()
+  }
+}
 export function paint(g, o, picture) {
   const { x, y, w, h, type } = o
   if (type === 'picture') {
@@ -92,8 +101,20 @@ export function paint(g, o, picture) {
     g.textAlign = o.align
     g.textBaseline = 'middle'
     const lines = o.text.split('\n')
+    if (o.vertical) {
+      g.translate(x + w / 2, y + h / 2)
+      g.rotate(-Math.PI / 2)
+      const tx = o.align === 'left' ? -h / 2 : o.align === 'right' ? h / 2 : 0
+      lines.forEach((line, i) => g.fillText(line, tx, (i - (lines.length - 1) / 2) * o.size * 1.15))
+      g.restore()
+      return
+    }
     const tx = x + (o.align === 'center' ? w / 2 : o.align === 'right' ? w : 0)
     lines.forEach((row, i) => g.fillText(row, tx, y + h / 2 + (i - (lines.length - 1) / 2) * o.size * 1.15))
+  } else if (o.type === 'vector') {
+    vectorPath(g, o)
+    if (!o.transparent) g.fill('evenodd')
+    if (o.weight) g.stroke()
   } else if (isLine(o)) {
     const [ax, ay, bx, by] = endpoints(o)
     g.beginPath()
@@ -140,8 +161,8 @@ export function validate(model) {
       const lines = o.text.split('\n')
       g.font = font(o)
       if (
-        lines.some((row) => g.measureText(row).width > o.w * 1.04) ||
-        o.size * lines.length * 1.1 > o.h * 1.1
+        lines.some((row) => g.measureText(row).width > (o.vertical ? o.h : o.w) * 1.04) ||
+        o.size * lines.length * 1.1 > (o.vertical ? o.w : o.h) * 1.1
       )
         return at + ' 文字超出范围，请减小字号或加大文本框。'
     }

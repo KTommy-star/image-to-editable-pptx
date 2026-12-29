@@ -21,12 +21,13 @@ export async function makeSlides(model, picture) {
       y: o.y * inch,
       w: o.w * inch,
       h: o.h * inch,
-      objectName: names[o.type] + ' ' + (i + 1),
+      objectName: (o.label ? '待核对轮廓' : names[o.type]) + ' ' + (i + 1),
     }
     if (o.type === 'text') {
       slide.addText(o.text, {
         ...box,
         isTextBox: true,
+        vert: o.vertical ? 'vert270' : 'horz',
         fontFace: o.font,
         fontSize: Math.max(0.5, o.size * inch * 72),
         color: color(o.fill),
@@ -57,7 +58,16 @@ export async function makeSlides(model, picture) {
         },
       })
     } else {
-      slide.addShape(ppt.ShapeType[o.type], {
+      const custom = o.type === 'vector'
+      const points = []
+      if (custom)
+        for (const path of o.paths) {
+          for (let j = 0; j < path.length; j += 2)
+            points.push({ x: path[j] * box.w, y: path[j + 1] * box.h, moveTo: j === 0 })
+          points.push({ close: true })
+        }
+      slide.addShape(custom ? ppt.ShapeType.custGeom : ppt.ShapeType[o.type], {
+        ...(custom ? { points } : {}),
         ...box,
         fill: { color: color(o.fill), transparency: o.transparent ? 100 : 0 },
         line: o.weight ? { color: color(o.stroke), width: o.weight * inch * 72 } : { transparency: 100 },
@@ -75,6 +85,9 @@ export async function makeSlides(model, picture) {
   if (
     nodes('parsererror').length ||
     texts.length !== objects.filter((o) => o.type === 'text').length ||
+    nodes('custGeom').length !== objects.filter((o) => o.type === 'vector').length ||
+    nodes('bodyPr').filter((n) => n.getAttribute('vert') === 'vert270').length !==
+      objects.filter((o) => o.type === 'text' && o.vertical).length ||
     pictures.length !== objects.filter((o) => o.type === 'picture').length ||
     texts.length + pictures.length + shapes !== objects.length
   )

@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { shapes, cutout } from '../tool/detect.js'
+import { method } from '../tool/trace.js'
+import { separate } from '../tool/split.js'
 import { fit } from '../tool/scene.js'
 test('discovers editable geometry, removes connected background, keeps the picture aspect ratio', () => {
   const data = new Uint8ClampedArray(100 * 80 * 4).fill(255)
@@ -74,4 +76,66 @@ test('a regular dashed shaft between two icons stays a single editable arrow', (
   assert.ok(arrow.flipX)
   box(130, 84, 84, 2, [255, 255, 255])
   assert.equal(run().length, 0)
+})
+
+test('rebuilds a panel, an arrow and a hollow freeform without embedding the diagram', () => {
+  const width = 500,
+    height = 250,
+    data = new Uint8ClampedArray(width * height * 4).fill(255)
+  const box = (x, y, w, h, color = [0, 0, 0]) => {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) data.set(color, 4 * (j * width + i))
+  }
+  box(20, 20, 120, 70)
+  box(23, 23, 114, 64, [205, 228, 249])
+  box(155, 54, 56, 3)
+  for (let k = 0; k < 8; k++) box(211 + k, 48 + k, 1, 15 - 2 * k)
+  box(260, 20, 34, 64, [20, 90, 200])
+  box(245, 35, 64, 34, [20, 90, 200])
+  box(266, 42, 20, 20, [255, 255, 255])
+  const { objects } = method({ data, width, height }, 1)
+  assert.ok(objects.some((o) => o.type === 'rect' && o.fill === '#cde4f9' && o.weight === 3))
+  assert.ok(objects.some((o) => o.type === 'arrow' && !o.flipX))
+  assert.ok(objects.some((o) => o.type === 'vector' && o.paths.length === 2))
+  assert.ok(!objects.some((o) => o.type === 'picture'))
+})
+
+test('rotated labels retain descenders, original contours and scaled coordinates', () => {
+  const width = 600,
+    height = 270,
+    data = new Uint8ClampedArray(width * height * 4).fill(255)
+  for (let k = 0; k < 9; k++) {
+    const top = 30 + k * 11
+    for (let j = top; j < top + 8; j++)
+      for (let i = 120; i < (k === 3 ? 136 : 132); i++) data.set([0, 0, 0], 4 * (j * width + i))
+  }
+  const { labels } = method({ data, width, height }, 2)
+  assert.equal(labels.length, 1)
+  const [label] = labels
+  assert.equal(label.vertical, true)
+  assert.equal(label.x, 240)
+  assert.equal(label.w, 32)
+  assert.equal(label.paths.length, 9)
+})
+
+test('a partial marquee splits paths into independently normalized pieces without mutating undo state', () => {
+  const original = {
+    x: 30,
+    y: 45,
+    w: 100,
+    h: 50,
+    type: 'vector',
+    paths: [[0, 0, 1, 0, 1, 1, 0, 1]],
+    weight: 0,
+    fill: '#000000',
+  }
+  const before = structuredClone(original)
+  const [outside, inside] = separate(original, { x: 10, y: 30, w: 60, h: 80 })
+  assert.deepEqual([outside.x, outside.w, inside.x, inside.w], [70, 60, 30, 40])
+  for (const o of [outside, inside]) {
+    assert.ok(o.paths.flat().every((n) => n >= 0 && n <= 1))
+    assert.equal(o.fill, original.fill)
+  }
+  assert.equal(separate(original, { x: 0, y: 0, w: 200, h: 200 }), null)
+  assert.equal(separate(original, { x: 0, y: 0, w: 5, h: 5 }), null)
+  assert.deepEqual(original, before)
 })
