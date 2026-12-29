@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 270" width="1040" height="270" role="img" aria-label="默认交付到 PPTX 成片就结束；字号标定、导出 PDF、一键流程、拆分复合图、插入 LaTeX 属于可选扩展，只有明确要求才做">
+<style>
+    .ink  { fill: #e6edf3; }
+    .ink2 { fill: #c9d1d9; }
+    .mut  { fill: #9aa4b2; }
+    .faint{ fill: #6e7681; }
+    .h1 { font: 700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .h2 { font: 600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .b1 { font: 400 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .b2 { font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .n  { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .tg { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; letter-spacing: .06em; }
+    </style>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <radialGradient id="blobA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blobB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="surf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2128"/>
+      <stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="barA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="barB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="barC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#facc15"/><stop offset="0.36" stop-color="#facc15"/>
+      <stop offset="0.36" stop-color="#4ade80"/><stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="swoosh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#000000" flood-opacity="0.00"/>
+    </filter>
+    <filter id="sh" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#000000" flood-opacity="0.00"/>
+      <feDropShadow dx="0" dy="4"  stdDeviation="5"  flood-color="#000000" flood-opacity="0.00"/>
+    </filter>
+    <filter id="chip" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.00"/>
+    </filter>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#6e7681" opacity="0.22"/>
+    </pattern>
+  </defs>
+
+
+  <g opacity="0.5">
+    <circle cx="66"  cy="96"  r="7"   fill="#fbbf24" opacity="0.55"/>
+    <circle cx="978" cy="128" r="5"   fill="#60a5fa" opacity="0.6"/>
+    <circle cx="512" cy="64"  r="4"   fill="#34d399" opacity="0.6"/>
+    <circle cx="96"  cy="398" r="4.5" fill="#34d399" opacity="0.5"/>
+    <circle cx="968" cy="356" r="6"   fill="#fbbf24" opacity="0.45"/>
+    <circle cx="486" cy="404" r="3.5" fill="#60a5fa" opacity="0.5"/>
+    <circle cx="556" cy="404" r="2.5" fill="#fbbf24" opacity="0.5"/>
+    <circle cx="520" cy="404" r="2"   fill="#34d399" opacity="0.5"/>
+    <circle cx="904" cy="52"  r="11"  fill="none" stroke="#60a5fa" stroke-width="2.4" opacity="0.4"/>
+    <circle cx="30"  cy="250" r="9"   fill="none" stroke="#fbbf24" stroke-width="2.2" opacity="0.4"/>
+    <path d="M846 44 q7 -8 14 0 t14 0 t14 0" stroke="#34d399" stroke-width="2.6"
+          fill="none" stroke-linecap="round" opacity="0.5"/>
+    <path d="M158 418 q6 -7 12 0 t12 0 t12 0" stroke="#fbbf24" stroke-width="2.4"
+          fill="none" stroke-linecap="round" opacity="0.45"/>
+    <path d="M26 148 h12 M32 142 v12" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+    <path d="M1004 268 h11 M1009.5 262.5 v11" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+    <path d="M448 30 h10 M453 25 v10" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+  </g>
+<text x="58" y="36" class="h1 ink">默认交付</text>
+<g transform="translate(100,84) rotate(4 126 94)"><rect width="252" height="188" rx="20" fill="url(#surf)" stroke="#30363d" stroke-width="1.5" filter="url(#sh)"/></g>
+
+  <g transform="translate(58,60) rotate(-3 126 94)">
+    <rect width="252" height="188" rx="20" fill="url(#surf)" stroke="#30363d" stroke-width="1.5" filter="url(#sh)"/>
+    <rect x="1" y="1" width="250" height="80" rx="19" fill="url(#gloss)" opacity="0.35"/>
+    
+    <rect x="16" y="16" width="128" height="20" rx="10" fill="url(#pill)"/>
+    <rect x="16" y="46" width="220" height="72" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.4"/>
+    <line x1="28" y1="108" x2="224" y2="108" stroke="#30363d" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="44" y="86" width="22" height="22" rx="4.5" fill="url(#barA)"/><rect x="80" y="74" width="22" height="34" rx="4.5" fill="url(#barB)"/><rect x="116" y="80" width="22" height="28" rx="4.5" fill="url(#barC)"/><rect x="152" y="66" width="22" height="42" rx="4.5" fill="url(#barA)"/><rect x="188" y="82" width="22" height="26" rx="4.5" fill="url(#barB)"/>
+    <g transform="translate(16,132)">
+      <rect width="36" height="32" rx="9" fill="#3b1d7a"/>
+      <circle cx="12.5" cy="13" r="2.8" fill="#c4b5fd"/>
+      <circle cx="23.5" cy="13" r="2.8" fill="#c4b5fd"/>
+      <path d="M11 22 q7 5.5 14 0" stroke="#c4b5fd" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
+    <rect x="62" y="137" width="70" height="12" rx="6" fill="#1e3a5f"/>
+    <rect x="142" y="137" width="94" height="12" rx="6" fill="#1e3a5f"/>
+    <g transform="translate(176,-14)" filter="url(#chip)">
+      <rect width="68" height="26" rx="13" fill="#059669"/>
+      <text x="34" y="17.5" text-anchor="middle" class="tg" fill="#ffffff">PPTX</text>
+    </g>
+  </g>
+<path d="M304 152 C 318 136, 326 136, 336 146" stroke="#6e7681" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="2 7" opacity="0.9"/>
+<path d="M0 0 L-12 -6.5 L-12 6.5 Z" transform="translate(340,149) rotate(36)" fill="#6e7681" opacity=".85"/>
+<rect x="350" y="46" width="654" height="190" rx="22" fill="#161b22" stroke="#30363d" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g transform="translate(372,62)" filter="url(#chip)"><rect width="48" height="24" rx="12" fill="#fbbf24"/><text x="24" y="16.5" text-anchor="middle" class="tg" fill="#ffffff">可选</text></g>
+<text x="432" y="81" class="h1 ink">可选扩展</text><text x="534" y="81" class="b1 mut">默认不做 · 只有明确要求才执行</text>
+
+  <g transform="translate(372,116)">
+    <rect width="114" height="88" rx="16" fill="url(#surf)" stroke="#30363d" stroke-width="1.3" filter="url(#chip)"/>
+    <rect x="42" y="12" width="30" height="30" rx="10" fill="#1e3a5f"/>
+    <text x="57" y="32" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" font-weight="700" font-size="13" fill="#60a5fa">Aa</text>
+    <text x="57" y="74" text-anchor="middle" class="b2 ink">字号标定</text>
+  </g>
+
+  <g transform="translate(496,116)">
+    <rect width="114" height="88" rx="16" fill="url(#surf)" stroke="#30363d" stroke-width="1.3" filter="url(#chip)"/>
+    <rect x="42" y="12" width="30" height="30" rx="10" fill="#064e3b"/>
+    <path d="M57 17 V32 M51 26 L57 32 L63 26 M50 36 H64" stroke="#34d399" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="57" y="74" text-anchor="middle" class="b2 ink">导出 PDF</text>
+  </g>
+
+  <g transform="translate(620,116)">
+    <rect width="114" height="88" rx="16" fill="url(#surf)" stroke="#30363d" stroke-width="1.3" filter="url(#chip)"/>
+    <rect x="42" y="12" width="30" height="30" rx="10" fill="#4a3508"/>
+    <path d="M52 18 L65 27 L52 36 Z" fill="#fbbf24"/>
+    <text x="57" y="74" text-anchor="middle" class="b2 ink">一键流程</text>
+  </g>
+
+  <g transform="translate(744,116)">
+    <rect width="114" height="88" rx="16" fill="url(#surf)" stroke="#30363d" stroke-width="1.3" filter="url(#chip)"/>
+    <rect x="42" y="12" width="30" height="30" rx="10" fill="#2e1a5e"/>
+    <rect x="46" y="19" width="8" height="16" rx="2" fill="#c4b5fd"/><rect x="60" y="19" width="8" height="16" rx="2" fill="#c4b5fd" opacity=".55"/><path d="M57 16 V38" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+    <text x="57" y="74" text-anchor="middle" class="b2 ink">拆分复合图</text>
+  </g>
+
+  <g transform="translate(868,116)">
+    <rect width="114" height="88" rx="16" fill="url(#surf)" stroke="#30363d" stroke-width="1.3" filter="url(#chip)"/>
+    <rect x="42" y="12" width="30" height="30" rx="10" fill="#1e3a5f"/>
+    <text x="57" y="31" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" font-weight="700" font-size="11.5" fill="#60a5fa">TeX</text>
+    <text x="57" y="74" text-anchor="middle" class="b2 ink">插入 LaTeX</text>
+  </g>
+<text x="520.0" y="262" text-anchor="middle" class="b1 faint">默认做到「交付成片」就够了 · 右侧只在明确要求时才做</text>
+<circle cx="20" cy="74" r="6" fill="#fbbf24" opacity=".45"/>
+<circle cx="1018" cy="122" r="8" fill="none" stroke="#60a5fa" stroke-width="2.2" opacity=".35"/>
+<path d="M492 28 q6 -7 12 0 t12 0" stroke="#34d399" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".45"/>
+<path d="M332,75 Q333.98,82.02 341,84 Q333.98,85.98 332,93 Q330.02,85.98 323,84 Q330.02,82.02 332,75 Z" fill="#fbbf24" opacity="0.8"/>
+<path d="M984,203 Q985.54,208.46 991,210 Q985.54,211.54 984,217 Q982.46,211.54 977,210 Q982.46,208.46 984,203 Z" fill="#34d399" opacity="0.75"/>
+</svg>
